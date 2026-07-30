@@ -1,0 +1,723 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local function printStatus(status, funcName)
+    local emoji = status == "Success" and "[✅]" or status == "Error" and "[❌]" or "[⚠️]"
+    print(emoji .. " " .. funcName)
+    if status == "Error" or status == "Bad Function" then
+        warn(emoji .. " WARNING: " .. funcName .. " is missing or not supported!")
+    end
+    return status == "Success" and 1 or 0
+end
+
+local totalFunctions = 13
+local workingCount = 0
+
+local hasHttp = false
+
+if request then workingCount += printStatus("Success", "request"); hasHttp = true else printStatus("Bad Function", "request") end
+if http_request then workingCount += printStatus("Success", "http_request"); hasHttp = true else printStatus("Bad Function", "http_request") end
+if game.HttpGet then workingCount += printStatus("Success", "game:HttpGet()"); hasHttp = true else printStatus("Error", "game:HttpGet()") end
+
+if not hasHttp then warn("[⚠️] CRITICAL: No HTTP function available - cannot load external libraries!") end
+
+if gethui then workingCount += printStatus("Success", "gethui()") else printStatus("Bad Function", "gethui()") end
+if loadstring then workingCount += printStatus("Success", "loadstring()") else printStatus("Error", "loadstring()") end
+if Drawing then workingCount += printStatus("Success", "Drawing API") else printStatus("Error", "Drawing API") end
+if hookmetamethod then workingCount += printStatus("Success", "hookmetamethod()") else printStatus("Error", "hookmetamethod()") end
+if getnamecallmethod then workingCount += printStatus("Success", "getnamecallmethod()") else printStatus("Bad Function", "getnamecallmethod()") end
+
+if makefolder then workingCount += printStatus("Success", "makefolder()") else printStatus("Error", "makefolder()") end
+if isfile then workingCount += printStatus("Success", "isfile()") else printStatus("Error", "isfile()") end
+if writefile then workingCount += printStatus("Success", "writefile()") else printStatus("Error", "writefile()") end
+if readfile then workingCount += printStatus("Success", "readfile()") else printStatus("Error", "readfile()") end
+if delfile then workingCount += printStatus("Success", "delfile()") else printStatus("Bad Function", "delfile()") end
+
+if game:GetService("VirtualInputManager") and game:GetService("VirtualInputManager").SendKeyEvent then
+    workingCount += printStatus("Success", "VirtualInputManager:SendKeyEvent")
+else
+    printStatus("Error", "VirtualInputManager:SendKeyEvent")
+end
+
+print("[⚙️] Working Functions: " .. workingCount .. "/" .. totalFunctions)
+
+if not hasHttp then return end
+
+local makeRequest = request or http_request
+
+local function httpget(url)
+    local success, response = pcall(function()
+        return makeRequest({Url = url, Method = "GET"})
+    end)
+    if success and response and response.StatusCode == 200 then
+        return response.Body
+    else
+        warn("Failed to download: " .. url .. " (skipping)")
+        return nil
+    end
+end
+
+local baseUrl = "https://raw.githubusercontent.com/not-gato/gatostuff/refs/heads/main/raw/assets/randasset/"
+
+local imgPaths = {
+    "img/01dbc1adc829dc3554cce431b1a8f3a6.jpg",
+    "img/0235d48ad3fe45089783ddc92521aee3.jpg",
+    "img/10691eb4709bcd5d8d3b17b031787164.jpg",
+    "img/1226e84d2281a615098ad9457322b835.jpg",
+    "img/338c9a7da8e176ddda0230c5ed26c278.jpg",
+    "img/382972517045017670381c47a855d117.jpg",
+    "img/5eb1c885de312465426aab90922d1607.jpg",
+    "img/77fb4a1a5d1d6f930cb3ab91ca496cf7.jpg",
+    "img/ae3a9b118c69688003b3a801346375a8.jpg",
+    "img/c4d3698100293c74f2e6c9ef79657fb1.jpg",
+    "img/dd45dd8f97930fbc089c9fb96af2993f.jpg",
+    "img/df41ad14d190ebb715118fad3cceea9b.jpg",
+    "img/e3b6e03fcba8fc463aca060613887543.jpg",
+    "img/fd299b7208eb82e3f11a37e229424cd5.jpg",
+    "img/new/07fdbae994fc0853a3a26482de71c208.jpg",
+    "img/new/0bf53e3a8a81aba22c1abaa0fe4473a2.jpg",
+    "img/new/31809a21a15ac4d69e27f16bee442847.jpg",
+    "img/new/358dac5dfc20597f031364ebdbc79923.jpg",
+    "img/new/38b554644470c1230377ce5026b07e4f.jpg",
+    "img/new/3f0cf53d95cd22067e9b8505b95e6819.jpg",
+    "img/new/4213e020870ba761bf9dc846ada0fcd4.jpg",
+    "img/new/4241e30c111f61137078f88f5e4c21a3.jpg",
+    "img/new/5bbeef93932c653ea109a4e25f3e952d.jpg",
+    "img/new/b48d5d28b79a6c4e016c16a4adc97a28.jpg",
+    "img/new/c2e43058773fe881dc9b6d69cf2c3b26.jpg",
+    "img/new/d55141fb0f0d38fa48ed28990a3f1444.jpg",
+    "img/new/fdd0e7417d6a29d55a74faedf3d8227f.jpg",
+    "img/new/ab67706c0000da84543376851c32c04b6585c58a.jpg",
+    "img/new/22982-optimized_3.jpg",
+    "img/new/new/1e363ce7a0fb0aa74825974db3e24ad3.jpg",
+    "img/new/new/20251222_212232.jpg",
+    "img/new/new/2093722fa6cdd64fe3e52d2db544341f.jpg",
+    "img/new/new/22982-optimized_3.jpg",
+    "img/new/new/2540e4b227b3d7c49345ab17a0ade7f8.jpg",
+    "img/new/new/2de36e3ec3792d86690a1e043b1efd52.jpg",
+    "img/new/new/49311984170dc4231fc818cf5f5d0b59.jpg",
+    "img/new/new/5515d863fdb72b36af49a0bf16d1c673.jpg",
+    "img/new/new/5a460942913dc4084ce4baaa62380c7b.jpg",
+    "img/new/new/62b2df65e381565589b8a39e55f42354.jpg",
+    "img/new/new/6affc6af61f2f519374827fc8f9adbdf.jpg",
+    "img/new/new/936f2a86fa632156d9ff6ccf10621a0f.jpg",
+    "img/new/new/ab67706c0000da84543376851c32c04b6585c58a.jpg",
+    "img/new/new/bc6bcd64bf1eda900f3123789be76ac1.jpg",
+    "img/new/new/befdb7e0ffe3d8dd15a3e32b8faf48b7.jpg",
+    "img/new/new/bigrat.jpg",
+    "img/new/new/c0fad5ae6ec49a602b5d6b47053f46c2.jpg",
+    "img/new/new/cc6f15522c73d4a4fbfb5a7a891ede32.jpg",
+    "img/new/new/d443b6dcf31d461b58f364644dfe8c44.jpg",
+    "img/new/new/ec602e4cef130dd87ecdf1555b842f73.jpg",
+    "img/new/new/ed3d934953a854dbc7aa17de659e20d2.jpg",
+    "img/new/new/ef87368f834a1da0e807c70ff823b550.jpg",
+    "img/new/new/fc24a829a5e77cc52c3029a6c7cbcc72.jpg",
+    "img/new/new/fcec3e2f942c6936461ade178c11ddb5.jpg",
+    "img/new/new/Screenshot_20251222_071538_Gallery.png",
+    "img/new/new/Screenshot_20251224_215914_Discord.png",
+    "img/new/new/new/4f1ec7ce503d42905171b68fc82bec7d.jpg",
+    "img/new/new/new/5f38978dd61119110f1d423d92398740.jpg",
+    "img/new/new/new/6349c1e789e74233797cd23845133357.jpg",
+    "img/new/new/new/755e8aa6e0d73190f3c6a695fa7f825d.jpg",
+    "img/new/new/new/7f1541e5d582c1a8e90dededf5b4049c.jpg",
+    "img/new/new/new/983f2bcb4293360d41badac2bf330265.jpg",
+    "img/new/new/new/aa973713d6822b847485333b394af9f6.jpg",
+    "img/new/new/new/c5301b63258dbd1421f54cc2adbc9202.jpg",
+    "img/new/new/new/e145f4a931e12592334e6b90960332e1.jpg",
+    "img/new/new/new/e387aff0b8b15b551d3e82b6e7e7a8fa.jpg",
+    "img/new/new/new/e6006bf694e6f65bb18f83f24686101f.jpg",
+    "img/new/new/new/images (95).jpeg"
+}
+
+local sfxPaths = {
+    "sfx/aura-ego.mp3",
+    "sfx/auraa.mp3",
+    "sfx/brutal-nao-sobrou-nada-pro-betinha.mp3",
+    "sfx/fahhhhhhhhhhhhhh.mp3",
+    "sfx/o-casal-mais-lindo-do-brasil.mp3",
+    "sfx/rojao-super-estourado.mp3",
+    "sfx/som-do-zap-zap-estourado.mp3",
+    "sfx/vacuo.mp3",
+    "sfx/vine-boom%20(1).mp3",
+    "sfx/gemi-2-remix.mp3",
+    "sfx/new/ahh_gLSTOu4.mp3",
+    "sfx/new/arabic-nokia.mp3",
+    "sfx/new/arabic-song-meme.mp3",
+    "sfx/new/fart-meme-sound.mp3",
+    "sfx/new/galaxy-meme.mp3",
+    "sfx/new/nuclear-diarrhea.mp3",
+    "sfx/new/patrick-arabic-meme.mp3",
+    "sfx/new/pluh.mp3",
+    "sfx/new/run-vine-sound-effect.mp3",
+    "sfx/new/new/french-meme-song.mp3",
+    "sfx/new/new/jojos-bizarre-adventure-ay-ay-ay-ay-_-sound-effect.mp3",
+    "sfx/new/new/he-he-he-ha-clash-royale-deep-fried.mp3",
+    "sfx/new/new/ladies-and-gentlemen-we-got-him-song.mp3",
+    "sfx/new/new/long-brain-fart.mp3",
+    "sfx/new/new/makitaa.mp3",
+    "sfx/new/new/my-movie-6_0RlWMvM.mp3",
+    "sfx/new/new/nao-sobrou-nada_fZprXSC.mp3",
+    "sfx/new/new/oh-my-god-meme.mp3",
+    "sfx/new/new/outro-song_oqu8zAg.mp3",
+    "sfx/new/new/snore-mimimimimimi.mp3",
+    "sfx/new/new/what-bottom-text-meme-sanctuary-guardian-sound-effect-hd.mp3",
+    "sfx/new/new/yt1s_wU4BGgD.mp3",
+    "sfx/new/new/new/andy-samuel-sigeon-pex.mp3",
+    "sfx/new/new/new/im-sorry-pigeon (2).mp3",
+    "sfx/new/new/new/pex-sigeoen.mp3",
+    "sfx/new/new/new/sigeon-pex (2).mp3",
+    "sfx/new/new/new/sigeon-pex-ahhhu-ahu.mp3",
+    "sfx/new/new/new/sigeon-pex-bebe-crie.mp3",
+    "sfx/new/new/new/sigeon-pex-force-screaming.mp3",
+    "sfx/new/new/new/sigeon-pex-pex (1).mp3",
+    "sfx/new/new/new/sigeon-pex-so-ahh (1).mp3"
+}
+
+local totalFiles = #imgPaths + #sfxPaths
+local processedFiles = 0
+
+local executorGui = gethui and gethui() or game:GetService("CoreGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Loader"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = executorGui
+screenGui.DisplayOrder = 999999  -- Extremely high to be above almost everything
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 420, 0, 260)
+mainFrame.Position = UDim2.new(0.5, -210, 0.5, -130)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.ZIndex = 999999
+mainFrame.Parent = screenGui
+
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(0, 0, 0)
+frameStroke.Thickness = 3
+frameStroke.Transparency = 0.3
+frameStroke.Parent = mainFrame
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 16)
+frameCorner.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 60)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Loader"
+title.TextColor3 = Color3.fromRGB(255, 80, 80)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 36
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 999999
+title.Parent = mainFrame
+
+local titleStroke = Instance.new("UIStroke")
+titleStroke.Color = Color3.fromRGB(0, 0, 0)
+titleStroke.Thickness = 2
+titleStroke.Parent = title
+
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Size = UDim2.new(0, 40, 0, 40)
+minimizeButton.Position = UDim2.new(1, -45, 0, 10)
+minimizeButton.BackgroundTransparency = 1
+minimizeButton.Text = "—"
+minimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeButton.TextSize = 40
+minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.ZIndex = 999999
+minimizeButton.Parent = mainFrame
+
+local minimizedBar = Instance.new("Frame")
+minimizedBar.Size = UDim2.new(0, 300, 0, 30)
+minimizedBar.Position = UDim2.new(0.5, -150, 0, 10)
+minimizedBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+minimizedBar.Visible = false
+minimizedBar.Active = true
+minimizedBar.Draggable = true
+minimizedBar.ZIndex = 999999
+minimizedBar.Parent = executorGui
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(0, 8)
+barCorner.Parent = minimizedBar
+
+local barStroke = Instance.new("UIStroke")
+barStroke.Color = Color3.fromRGB(0, 0, 0)
+barStroke.Thickness = 2
+barStroke.Parent = minimizedBar
+
+local barProgress = Instance.new("Frame")
+barProgress.Size = UDim2.new(0, 0, 1, 0)
+barProgress.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+barProgress.BorderSizePixel = 0
+barProgress.ZIndex = 999999
+barProgress.Parent = minimizedBar
+
+local barProgressCorner = Instance.new("UICorner")
+barProgressCorner.CornerRadius = UDim.new(0, 8)
+barProgressCorner.Parent = barProgress
+
+local barText = Instance.new("TextLabel")
+barText.Size = UDim2.new(1, 0, 1, 0)
+barText.BackgroundTransparency = 1
+barText.Text = "0%"
+barText.TextColor3 = Color3.new(1, 1, 1)
+barText.Font = Enum.Font.GothamBold
+barText.TextSize = 16
+barText.ZIndex = 999999
+barText.Parent = minimizedBar
+
+local isMinimized = false
+
+minimizeButton.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quint), {BackgroundTransparency = 1}):Play()
+        for _, obj in pairs(mainFrame:GetDescendants()) do
+            if obj:IsA("GuiObject") then TweenService:Create(obj, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play() end
+            if obj:IsA("TextLabel") then TweenService:Create(obj, TweenInfo.new(0.3), {TextTransparency = 1}):Play() end
+            if obj:IsA("UIStroke") then TweenService:Create(obj, TweenInfo.new(0.3), {Transparency = 1}):Play() end
+        end
+        minimizedBar.Visible = true
+    else
+        TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quint), {BackgroundTransparency = 0}):Play()
+        for _, obj in pairs(mainFrame:GetDescendants()) do
+            if obj:IsA("GuiObject") then TweenService:Create(obj, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play() end
+            if obj:IsA("TextLabel") then TweenService:Create(obj, TweenInfo.new(0.3), {TextTransparency = 0}):Play() end
+            if obj:IsA("UIStroke") then TweenService:Create(obj, TweenInfo.new(0.3), {Transparency = obj.Transparency - 1 or 0}):Play() end
+        end
+        minimizedBar.Visible = false
+    end
+end)
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -40, 0, 60)
+statusLabel.Position = UDim2.new(0, 20, 0, 70)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Initializing..."
+statusLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+statusLabel.Font = Enum.Font.GothamSemibold
+statusLabel.TextSize = 18
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.TextYAlignment = Enum.TextYAlignment.Top
+statusLabel.TextWrapped = true
+statusLabel.ZIndex = 999999
+statusLabel.Parent = mainFrame
+
+local progressBarBg = Instance.new("Frame")
+progressBarBg.Size = UDim2.new(1, -40, 0, 36)
+progressBarBg.Position = UDim2.new(0, 20, 0, 150)
+progressBarBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+progressBarBg.BorderSizePixel = 0
+progressBarBg.ZIndex = 999999
+progressBarBg.Parent = mainFrame
+
+local bgCorner = Instance.new("UICorner")
+bgCorner.CornerRadius = UDim.new(0, 12)
+bgCorner.Parent = progressBarBg
+
+local bgStroke = Instance.new("UIStroke")
+bgStroke.Color = Color3.fromRGB(50, 50, 50)
+bgStroke.Thickness = 2
+bgStroke.Parent = progressBarBg
+
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0, 0, 1, 0)
+progressBar.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+progressBar.BorderSizePixel = 0
+progressBar.ZIndex = 999999
+progressBar.Parent = progressBarBg
+
+local progressCorner = Instance.new("UICorner")
+progressCorner.CornerRadius = UDim.new(0, 12)
+progressCorner.Parent = progressBar
+
+local progressStroke = Instance.new("UIStroke")
+progressStroke.Color = Color3.fromRGB(0, 0, 0)
+progressStroke.Thickness = 1.5
+progressStroke.Transparency = 0.4
+progressStroke.Parent = progressBar
+
+local progressText = Instance.new("TextLabel")
+progressText.Size = UDim2.new(1, 0, 1, 0)
+progressText.BackgroundTransparency = 1
+progressText.Text = "0%"
+progressText.TextColor3 = Color3.new(1, 1, 1)
+progressText.Font = Enum.Font.GothamBold
+progressText.TextSize = 18
+progressText.ZIndex = 999999
+progressText.Parent = progressBarBg
+
+local function updateProgressColor(percent)
+    local color
+    if percent <= 33 then
+        color = Color3.fromRGB(255, math.clamp(60 + percent * 5.7, 60, 180), 60)
+    elseif percent <= 66 then
+        local subPercent = (percent - 33) / 33
+        color = Color3.fromRGB(255, 180 + subPercent * 75, 60)
+    else
+        local subPercent = (percent - 66) / 34
+        color = Color3.fromRGB(255 - subPercent * 155, 255, 60 + subPercent * 195)
+    end
+    TweenService:Create(progressBar, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {BackgroundColor3 = color}):Play()
+    TweenService:Create(barProgress, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {BackgroundColor3 = color}):Play()
+end
+
+local function updateProgress()
+    processedFiles += 1
+    local percent = math.floor((processedFiles / totalFiles) * 100)
+    TweenService:Create(progressBar, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+        Size = UDim2.new(percent / 100, 0, 1, 0)
+    }):Play()
+    TweenService:Create(barProgress, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+        Size = UDim2.new(percent / 100, 0, 1, 0)
+    }):Play()
+    progressText.Text = percent .. "% (" .. processedFiles .. "/" .. totalFiles .. ")"
+    barText.Text = percent .. "%"
+    updateProgressColor(percent)
+end
+
+mainFrame.BackgroundTransparency = 1
+for _, obj in pairs(mainFrame:GetDescendants()) do
+    if obj:IsA("GuiObject") then obj.BackgroundTransparency += 1 end
+    if obj:IsA("TextLabel") then obj.TextTransparency = 1 end
+    if obj:IsA("UIStroke") then obj.Transparency = 1 end
+end
+
+TweenService:Create(mainFrame, TweenInfo.new(0.6, Enum.EasingStyle.Quint), {BackgroundTransparency = 0}):Play()
+for _, obj in pairs(mainFrame:GetDescendants()) do
+    if obj:IsA("GuiObject") and obj ~= mainFrame then
+        TweenService:Create(obj, TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0.2), {BackgroundTransparency = obj.BackgroundTransparency - 1 or 0}):Play()
+    end
+    if obj:IsA("TextLabel") then
+        TweenService:Create(obj, TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0.3), {TextTransparency = 0}):Play()
+    end
+    if obj:IsA("UIStroke") then
+        TweenService:Create(obj, TweenInfo.new(1, Enum.EasingStyle.Quint, 0.4), {Transparency = obj.Transparency - 1 or 0}):Play()
+    end
+end
+
+local imgAssets = {}
+local sfxAssets = {}
+local eventsActive = false
+
+local jumpscareGui = Instance.new("ScreenGui")
+jumpscareGui.Name = "Jumpscare"
+jumpscareGui.IgnoreGuiInset = true
+jumpscareGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+jumpscareGui.DisplayOrder = 999999
+jumpscareGui.Parent = executorGui
+
+local jumpscareImage = Instance.new("ImageLabel")
+jumpscareImage.Size = UDim2.new(1, 0, 1, 0)
+jumpscareImage.BackgroundTransparency = 1
+jumpscareImage.ImageTransparency = 1
+jumpscareImage.ZIndex = 999999
+jumpscareImage.Parent = jumpscareGui
+
+local function doJumpscare()
+    if #imgAssets == 0 or #sfxAssets == 0 then return end
+    local randomImg = imgAssets[math.random(#imgAssets)]
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+
+    jumpscareImage.Image = randomImg
+    jumpscareImage.ImageTransparency = 0
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 10
+    sound.Parent = workspace
+    sound:Play()
+
+    sound.Ended:Wait()
+    jumpscareImage.ImageTransparency = 1
+    sound:Destroy()
+end
+
+local function doSameDecalBlocks()
+    if #imgAssets == 0 or #sfxAssets == 0 then return end
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local randomImg = imgAssets[math.random(#imgAssets)]
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 3
+    sound.Parent = workspace
+    sound:Play()
+
+    for _, part in ipairs(workspace:GetPartBoundsInRadius(root.Position, 50)) do
+        if part:IsA("BasePart") and part ~= root then
+            for _, face in ipairs(Enum.NormalId:GetEnumItems()) do
+                local decal = Instance.new("Decal")
+                decal.Texture = randomImg
+                decal.Face = face
+                decal.Parent = part
+            end
+        end
+    end
+end
+
+local function doRandomDecalPerFace()
+    if #imgAssets == 0 or #sfxAssets == 0 then return end
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 3
+    sound.Parent = workspace
+    sound:Play()
+
+    for _, part in ipairs(workspace:GetPartBoundsInRadius(root.Position, 50)) do
+        if part:IsA("BasePart") and part ~= root then
+            for _, face in ipairs(Enum.NormalId:GetEnumItems()) do
+                local decal = Instance.new("Decal")
+                decal.Texture = imgAssets[math.random(#imgAssets)]
+                decal.Face = face
+                decal.Parent = part
+            end
+        end
+    end
+end
+
+local function doParticleMemeStorm()
+    if #imgAssets == 0 or #sfxAssets == 0 then return end
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local randomImg = imgAssets[math.random(#imgAssets)]
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 5
+    sound.Parent = workspace
+    sound:Play()
+
+    local attachment = Instance.new("Attachment")
+    attachment.Parent = root
+
+    local particle = Instance.new("ParticleEmitter")
+    particle.Parent = attachment
+    particle.Texture = randomImg
+    particle.Color = ColorSequence.new(Color3.new(1,1,1))
+    particle.Transparency = NumberSequence.new(0, 1)
+    particle.Size = NumberSequence.new(3, 0)
+    particle.Rate = 200
+    particle.Lifetime = NumberRange.new(4, 8)
+    particle.Speed = NumberRange.new(10, 20)
+    particle.SpreadAngle = Vector2.new(360, 360)
+    particle.Acceleration = Vector3.new(0, -20, 0)
+    particle.VelocitySpread = 360
+    particle.Enabled = true
+
+    delay(10, function()
+        particle.Enabled = false
+        wait(5)
+        particle:Destroy()
+        attachment:Destroy()
+    end)
+end
+
+local function doLoudSfx()
+    if #sfxAssets == 0 then return end
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 10
+    sound.Parent = workspace
+    sound:Play()
+end
+
+local function spawnMemeWall()
+    if #imgAssets == 0 then return end
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local look = root.CFrame.LookVector
+    local startPos = root.Position + look * 10
+
+    local blockCount = math.random(10, 50)
+
+    for i = 1, blockCount do
+        local part = Instance.new("Part")
+        part.Size = Vector3.new(1, 1, 1)
+        part.Position = startPos + Vector3.new(math.random(-20, 20), math.random(0, 15), math.random(-20, 20))
+        part.Anchored = true
+        part.CanCollide = false
+        part.Parent = workspace
+
+        for _, face in ipairs(Enum.NormalId:GetEnumItems()) do
+            local decal = Instance.new("Decal")
+            decal.Texture = imgAssets[math.random(#imgAssets)]
+            decal.Face = face
+            decal.Parent = part
+        end
+    end
+end
+
+local function doRandomImageLabels()
+    if #imgAssets == 0 then return end
+    
+    local character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    
+    local randomSfxId = sfxAssets[math.random(#sfxAssets)]
+    local sound = Instance.new("Sound")
+    sound.SoundId = randomSfxId
+    sound.Volume = 4
+    sound.Parent = workspace
+    sound:Play()
+    
+    local allGuiBases = {}
+    table.insert(allGuiBases, executorGui)
+    table.insert(allGuiBases, player:WaitForChild("PlayerGui"))
+    
+    local imageLabels = {}
+    
+    for _, guiBase in ipairs(allGuiBases) do
+        for _, obj in ipairs(guiBase:GetDescendants()) do
+            if obj:IsA("ImageLabel") then
+                table.insert(imageLabels, obj)
+            end
+        end
+    end
+    
+    if #imageLabels == 0 then return end
+    
+    local countToChange = math.random(10, 50)
+    countToChange = math.min(countToChange, #imageLabels)
+    
+    local shuffled = {}
+    for i, v in ipairs(imageLabels) do shuffled[i] = v end
+    for i = #shuffled, 2, -1 do
+        local j = math.random(1, i)
+        shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
+    end
+    
+    for i = 1, countToChange do
+        local label = shuffled[i]
+        local randomImg = imgAssets[math.random(#imgAssets)]
+        
+        TweenService:Create(label, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {ImageTransparency = 1}):Play()
+        task.wait(0.5)
+        label.Image = randomImg
+        TweenService:Create(label, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {ImageTransparency = 0}):Play()
+    end
+end
+
+spawn(function()
+    makefolder("lol")
+    makefolder("lol/img")
+    makefolder("lol/newimg")
+    makefolder("lol/sfx")
+
+    if isfile("lol/assets.json") then
+        local success, data = pcall(function()
+            return HttpService:JSONDecode(readfile("lol/assets.json"))
+        end)
+        if success then
+            for _, v in pairs(data.img or {}) do table.insert(imgAssets, v) end
+            for _, v in pairs(data.sfx or {}) do table.insert(sfxAssets, v) end
+        end
+    end
+
+    for _, path in ipairs(imgPaths) do
+        local filename = path:match("([^/]+)$")
+        local folder = path:find("new/") and "lol/newimg/" or "lol/img/"
+        local filepath = folder .. filename
+
+        if isfile(filepath) then
+            local assetId = getcustomasset(filepath)
+            if not table.find(imgAssets, assetId) then table.insert(imgAssets, assetId) end
+        else
+            local url = baseUrl .. path
+            local data = httpget(url)
+            if data then
+                writefile(filepath, data)
+                table.insert(imgAssets, getcustomasset(filepath))
+            end
+        end
+        updateProgress()
+        wait(0.05)
+    end
+
+    for _, path in ipairs(sfxPaths) do
+        local filename = path:match("([^/]+)$")
+        local filepath = "lol/sfx/" .. filename
+
+        if isfile(filepath) then
+            local assetId = getcustomasset(filepath)
+            if not table.find(sfxAssets, assetId) then table.insert(sfxAssets, assetId) end
+        else
+            local url = baseUrl .. path
+            local data = httpget(url)
+            if data then
+                writefile(filepath, data)
+                table.insert(sfxAssets, getcustomasset(filepath))
+            end
+        end
+        updateProgress()
+        wait(0.05)
+    end
+
+    local saveImg = {}
+    for i, v in ipairs(imgAssets) do saveImg["img"..i] = v end
+    local saveSfx = {}
+    for i, v in ipairs(sfxAssets) do saveSfx["sfx"..i] = v end
+    writefile("lol/assets.json", HttpService:JSONEncode({img = saveImg, sfx = saveSfx}))
+
+    eventsActive = true
+
+    spawn(function()
+        while eventsActive do
+            wait(15)
+            if #imgAssets == 0 or #sfxAssets == 0 then continue end
+            local event = math.random(1, 7)
+            if event == 1 then
+                doJumpscare()
+            elseif event == 2 then
+                doSameDecalBlocks()
+            elseif event == 3 then
+                doLoudSfx()
+            elseif event == 4 then
+                doRandomDecalPerFace()
+            elseif event == 5 then
+                doParticleMemeStorm()
+            elseif event == 6 then
+                spawnMemeWall()
+            elseif event == 7 then
+                doRandomImageLabels()
+            end
+        end
+    end)
+
+    TweenService:Create(mainFrame, TweenInfo.new(0.8), {BackgroundTransparency = 1}):Play()
+    for _, obj in pairs(mainFrame:GetDescendants()) do
+        if obj:IsA("GuiObject") then TweenService:Create(obj, TweenInfo.new(0.8), {BackgroundTransparency = 1}):Play() end
+        if obj:IsA("TextLabel") then TweenService:Create(obj, TweenInfo.new(0.8), {TextTransparency = 1}):Play() end
+        if obj:IsA("UIStroke") then TweenService:Create(obj, TweenInfo.new(0.8), {Transparency = 1}):Play() end
+    end
+    minimizedBar.Visible = false
+    wait(0.9)
+    screenGui:Destroy()
+end)

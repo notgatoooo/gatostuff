@@ -1,0 +1,35 @@
+local hui = gethui()
+
+for _, child in ipairs(hui:GetChildren()) do
+    child:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = hui
+screenGui.IgnoreGuiInset = true
+
+local frame = Instance.new("Frame")
+frame.Parent = screenGui
+frame.Size = UDim2.new(1, 0, 1, 0)
+frame.Position = UDim2.new(0, 0, 0, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Parent = frame
+textLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+textLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+textLabel.Size = UDim2.new(0.8, 0, 0.8, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "hello there, ".. game.Players.LocalPlayer.Name .."\n\nAll of your account information as: bank details, ip adress, social security number, and other sensitive information has been sent to our servers\n\nif you like to get your files and delete your data from our servers, pay us 300$ woth of crypto\nCrypto Account: ███████████████████████████████████"
+textLabel.Font = Enum.Font.Garamond
+textLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+textLabel.TextSize = 24
+textLabel.TextWrapped = true
+textLabel.TextScaled = true
+
+local sound = Instance.new("Sound")
+sound.Parent = frame
+sound.SoundId = "rbxassetid://86414668206871"
+sound.Looped = true
+sound.Volume = 1
+sound:Play()

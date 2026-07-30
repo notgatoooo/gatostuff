@@ -1,0 +1,462 @@
+-- made by gato :p | optimized by prozure
+-- code usage below
+--[[
+    local lib = loadstring(game:HttpGet("https://api-gatostuff.vercel.app/raw/scripts/__odh-colorpicker__"))()
+    lib:ColorPicker()
+]]
+
+-- MAID GAHHH!!!
+local __ccm__ = {}
+__ccm__.ClassName = "Maid"
+__ccm__.__index = __ccm__
+
+function __ccm__.new()
+	return setmetatable({
+		_tasks = {},
+		_destroyed = false,
+	}, __ccm__)
+end
+
+local function cleanupTask(task)
+	if not task then
+		return
+	end
+	local t = typeof(task)
+	if t == "RBXScriptConnection" then
+		task:Disconnect()
+	elseif t == "Instance" then
+		task:Destroy()
+	elseif type(task) == "function" then
+		task()
+	elseif type(task) == "table" and type(task.Destroy) == "function" then
+		task:Destroy()
+	end
+end
+
+function __ccm__:Give(key, task)
+	if self._destroyed then
+		cleanupTask(task)
+		return
+	end
+	if self._tasks[key] then
+		cleanupTask(self._tasks[key])
+	end
+	self._tasks[key] = task
+	return task
+end
+
+function __ccm__:GiveTask(task)
+	if self._destroyed then
+		cleanupTask(task)
+		return
+	end
+	table.insert(self._tasks, task)
+	return task
+end
+
+function __ccm__:DoCleaning()
+	if self._destroyed then
+		return
+	end
+	self._destroyed = true
+	for key, task in pairs(self._tasks) do
+		cleanupTask(task)
+		self._tasks[key] = nil
+	end
+end
+
+function __ccm__:Destroy()
+	self:DoCleaning()
+end
+
+-- main shit here lol
+
+local Module = {}
+
+function Module:ColorPicker()
+	local maid = __ccm__.new()
+	
+	local CoreGui = game:GetService("CoreGui")
+	local UserInputService = game:GetService("UserInputService")
+	local RunService = game:GetService("RunService")
+	local TweenService = game:GetService("TweenService")
+	
+	local customFont = Font.new("rbxassetid://12187377099", Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+	
+	local function C3(r, g, b)
+		return Color3.new(r, g, b)
+	end
+	
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "ColorPickerUI"
+	screenGui.ResetOnSpawn = false
+	screenGui.IgnoreGuiInset = true
+	screenGui.DisplayOrder = 2147483647
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	
+	if CoreGui:FindFirstChild("RobloxPromptGui") then
+		screenGui.Parent = CoreGui.RobloxPromptGui
+	elseif CoreGui:FindFirstChild("RobloxGui") then
+		screenGui.Parent = CoreGui.RobloxGui
+	else
+		screenGui.Parent = CoreGui
+	end
+	
+	maid:GiveTask(screenGui)
+
+	local mainFrame = Instance.new("Frame")
+	mainFrame.Name = "MainFrame"
+	mainFrame.Size = UDim2.new(0, 220, 0, 270)
+	mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	mainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
+	mainFrame.BackgroundTransparency = 0.5
+	mainFrame.BorderSizePixel = 0
+	mainFrame.ZIndex = 2147483647
+	mainFrame.Parent = screenGui
+	
+	local mainCorner = Instance.new("UICorner")
+	mainCorner.CornerRadius = UDim.new(0, 12)
+	mainCorner.Parent = mainFrame
+	
+	local mainBgGradient = Instance.new("UIGradient")
+	mainBgGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C3(0, 0.0784314, 0.156863)),
+		ColorSequenceKeypoint.new(0.5, C3(0, 0.333333, 0.666667)),
+		ColorSequenceKeypoint.new(1, C3(0, 0.666667, 1))
+	})
+	mainBgGradient.Rotation = 45
+	mainBgGradient.Parent = mainFrame
+	
+	local mainStroke = Instance.new("UIStroke")
+	mainStroke.Thickness = 2
+	mainStroke.Color = Color3.new(1, 1, 1)
+	mainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	mainStroke.Parent = mainFrame
+	
+	local strokeGradient = Instance.new("UIGradient")
+	strokeGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C3(0.0784314, 0.0784314, 0.0784314)),
+		ColorSequenceKeypoint.new(0.75, C3(0.0784314, 0.392157, 0.588235)),
+		ColorSequenceKeypoint.new(1, C3(0, 0.392157, 0.980392))
+	})
+	strokeGradient.Parent = mainStroke
+
+	local svContainer = Instance.new("Frame")
+	svContainer.Name = "SVContainer"
+	svContainer.Size = UDim2.new(0.9, 0, 0.5, 0)
+	svContainer.Position = UDim2.new(0.05, 0, 0.05, 0)
+	svContainer.BackgroundTransparency = 1
+	svContainer.Parent = mainFrame
+
+	local svBackground = Instance.new("Frame")
+	svBackground.Name = "SVBackground"
+	svBackground.Size = UDim2.new(1, 0, 1, 0)
+	svBackground.BackgroundColor3 = Color3.new(1, 0, 0)
+	svBackground.BorderSizePixel = 0
+	svBackground.Active = true 
+	svBackground.Parent = svContainer
+	Instance.new("UICorner", svBackground).CornerRadius = UDim.new(0, 8)
+
+	local satGradientFrame = Instance.new("Frame")
+	satGradientFrame.Size = UDim2.new(1, 0, 1, 0)
+	satGradientFrame.BackgroundTransparency = 0
+	satGradientFrame.BorderSizePixel = 0
+	satGradientFrame.ZIndex = 2
+	satGradientFrame.Active = false 
+	satGradientFrame.Parent = svBackground
+	Instance.new("UICorner", satGradientFrame).CornerRadius = UDim.new(0, 8)
+
+	local g1 = Instance.new("UIGradient")
+	g1.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.new(1,1,1)),
+		ColorSequenceKeypoint.new(1, Color3.new(1,1,1))
+	})
+	g1.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(1, 1)
+	})
+	g1.Parent = satGradientFrame
+
+	local valGradientFrame = Instance.new("Frame")
+	valGradientFrame.Size = UDim2.new(1, 0, 1, 0)
+	valGradientFrame.BackgroundTransparency = 0
+	valGradientFrame.BorderSizePixel = 0
+	valGradientFrame.ZIndex = 3
+	valGradientFrame.Active = false 
+	valGradientFrame.Parent = svBackground
+	Instance.new("UICorner", valGradientFrame).CornerRadius = UDim.new(0, 8)
+
+	local g2 = Instance.new("UIGradient")
+	g2.Rotation = 90
+	g2.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.new(0,0,0)),
+		ColorSequenceKeypoint.new(1, Color3.new(0,0,0))
+	})
+	g2.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(1, 0)
+	})
+	g2.Parent = valGradientFrame
+
+	local svCursor = Instance.new("Frame")
+	svCursor.Name = "Cursor"
+	svCursor.Size = UDim2.new(0, 12, 0, 12)
+	svCursor.AnchorPoint = Vector2.new(0.5, 0.5)
+	svCursor.Position = UDim2.new(1, 0, 0, 0)
+	svCursor.BackgroundColor3 = Color3.new(1,1,1)
+	svCursor.ZIndex = 10 
+	svCursor.Active = false 
+	svCursor.Parent = svContainer 
+	Instance.new("UICorner", svCursor).CornerRadius = UDim.new(1, 0)
+
+	local svStroke = Instance.new("UIStroke")
+	svStroke.Color = Color3.fromRGB(200, 200, 200)
+	svStroke.Thickness = 0.6
+	svStroke.Parent = svCursor
+
+	local hueContainer = Instance.new("Frame")
+	hueContainer.Name = "HueContainer"
+	hueContainer.Size = UDim2.new(0.9, 0, 0.1, 0)
+	hueContainer.Position = UDim2.new(0.05, 0, 0.60, 0)
+	hueContainer.BackgroundTransparency = 1
+	hueContainer.Parent = mainFrame
+
+	local hueBackground = Instance.new("Frame")
+	hueBackground.Name = "HueBackground"
+	hueBackground.Size = UDim2.new(1, 0, 1, 0)
+	hueBackground.BackgroundColor3 = Color3.new(1,1,1)
+	hueBackground.BorderSizePixel = 0
+	hueBackground.Active = true
+	hueBackground.Parent = hueContainer
+	Instance.new("UICorner", hueBackground).CornerRadius = UDim.new(0, 8)
+
+	local hueGradient = Instance.new("UIGradient")
+	hueGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromHSV(0.0, 1, 1)),
+		ColorSequenceKeypoint.new(0.17, Color3.fromHSV(0.16, 1, 1)),
+		ColorSequenceKeypoint.new(0.33, Color3.fromHSV(0.33, 1, 1)),
+		ColorSequenceKeypoint.new(0.50, Color3.fromHSV(0.5, 1, 1)),
+		ColorSequenceKeypoint.new(0.67, Color3.fromHSV(0.66, 1, 1)),
+		ColorSequenceKeypoint.new(0.83, Color3.fromHSV(0.83, 1, 1)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromHSV(1.0, 1, 1))
+	})
+	hueGradient.Parent = hueBackground
+
+	local hueCursor = Instance.new("Frame")
+	hueCursor.Name = "Cursor"
+	hueCursor.Size = UDim2.new(0, 6, 1, 2) 
+	hueCursor.AnchorPoint = Vector2.new(0.5, 0.5)
+	hueCursor.Position = UDim2.new(0, 0, 0.5, 0)
+	hueCursor.BackgroundColor3 = Color3.new(1,1,1)
+	hueCursor.BorderSizePixel = 0
+	hueCursor.ZIndex = 10
+	hueCursor.Active = false 
+	hueCursor.Parent = hueContainer
+	Instance.new("UICorner", hueCursor).CornerRadius = UDim.new(0, 4)
+
+	local hueStroke = Instance.new("UIStroke")
+	hueStroke.Color = Color3.fromRGB(200, 200, 200)
+	hueStroke.Thickness = 0.6
+	hueStroke.Parent = hueCursor
+
+	local confirmButton = Instance.new("TextButton")
+	confirmButton.Name = "ConfirmButton"
+	confirmButton.Size = UDim2.new(0.35, 0, 0.12, 0)
+	confirmButton.Position = UDim2.new(0.05, 0, 0.80, 0) 
+	confirmButton.BackgroundTransparency = 1 
+	confirmButton.Text = ""
+	confirmButton.AutoButtonColor = false
+	confirmButton.Parent = mainFrame
+
+	local btnBg = Instance.new("Frame")
+	btnBg.Size = UDim2.new(1, 0, 1, 0)
+	btnBg.BackgroundColor3 = Color3.new(1,1,1)
+	btnBg.BackgroundTransparency = 0.5
+	btnBg.Parent = confirmButton
+	Instance.new("UICorner", btnBg).CornerRadius = UDim.new(0, 6)
+
+	local btnGradient = Instance.new("UIGradient")
+	btnGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C3(0.133333, 0.827451, 0.933333)),
+		ColorSequenceKeypoint.new(0.6, C3(0.231373, 0.509804, 0.964706)),
+		ColorSequenceKeypoint.new(1, C3(0.231373, 0.509804, 0.964706))
+	})
+	btnGradient.Parent = btnBg
+
+	local btnStroke = Instance.new("UIStroke")
+	btnStroke.Thickness = 2
+	btnStroke.Color = Color3.new(1,1,1)
+	btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	btnStroke.Parent = btnBg
+
+	local btnStrokeGradient = strokeGradient:Clone()
+	btnStrokeGradient.Parent = btnStroke
+
+	local btnText = Instance.new("TextLabel")
+	btnText.Size = UDim2.new(1, 0, 1, 0)
+	btnText.BackgroundTransparency = 1
+	btnText.Text = "SELECT"
+	btnText.TextColor3 = Color3.new(1, 1, 1)
+	btnText.TextSize = 15
+	btnText.FontFace = customFont 
+	btnText.Parent = confirmButton
+
+	local previewBox = Instance.new("Frame")
+	previewBox.Name = "PreviewBox"
+	previewBox.Size = UDim2.new(0.12, 0, 0.12, 0) 
+	previewBox.Position = UDim2.new(0.48, 0, 0.80, 0) 
+	previewBox.BackgroundColor3 = Color3.new(1,0,0)
+	previewBox.Parent = mainFrame
+	Instance.new("UICorner", previewBox).CornerRadius = UDim.new(0, 6)
+
+	local previewStroke = Instance.new("UIStroke")
+	previewStroke.Thickness = 0.6
+	previewStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	previewStroke.Color = Color3.new(0,0,0)
+	previewStroke.Parent = previewBox
+
+	local rgbText = Instance.new("TextLabel")
+	rgbText.Size = UDim2.new(0.35, 0, 0.12, 0)
+	rgbText.Position = UDim2.new(0.64, 0, 0.80, 0) 
+	rgbText.BackgroundTransparency = 1
+	rgbText.TextColor3 = Color3.new(0.9, 0.9, 0.9)
+	rgbText.TextSize = 14
+	rgbText.FontFace = customFont 
+	rgbText.TextXAlignment = Enum.TextXAlignment.Left 
+	rgbText.Text = "255, 0, 0"
+	rgbText.Parent = mainFrame
+
+	local hue, sat, val = 0, 1, 1
+	local draggingHue = false
+	local draggingSV = false
+	local finalColor = Color3.new(1,0,0)
+
+	local function updateColor()
+		finalColor = Color3.fromHSV(hue, sat, val)
+		svBackground.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
+		previewBox.BackgroundColor3 = finalColor
+		
+		local darkVal = math.clamp(val * 0.75, 0, 1)
+		previewStroke.Color = Color3.fromHSV(hue, sat, darkVal)
+		
+		local r = math.floor(finalColor.R * 255)
+		local g = math.floor(finalColor.G * 255)
+		local b = math.floor(finalColor.B * 255)
+		rgbText.Text = string.format("%d, %d, %d", r, g, b)
+	end
+
+	local function updateHue(inputPosition)
+		local relativeX = inputPosition.X - hueBackground.AbsolutePosition.X
+		local sizeX = hueBackground.AbsoluteSize.X
+		local percent = math.clamp(relativeX / sizeX, 0, 1)
+		hue = percent
+		hueCursor.Position = UDim2.new(percent, 0, 0.5, 0)
+		updateColor()
+	end
+
+	local function updateSV(inputPosition)
+		local relativeX = inputPosition.X - svBackground.AbsolutePosition.X
+		local relativeY = inputPosition.Y - svBackground.AbsolutePosition.Y
+		local sizeX = svBackground.AbsoluteSize.X
+		local sizeY = svBackground.AbsoluteSize.Y
+		local percentX = math.clamp(relativeX / sizeX, 0, 1)
+		local percentY = math.clamp(relativeY / sizeY, 0, 1)
+		sat = percentX
+		val = 1 - percentY
+		svCursor.Position = UDim2.new(percentX, 0, percentY, 0)
+		updateColor()
+	end
+
+	local rotation = 0
+	maid:GiveTask(RunService.RenderStepped:Connect(function(dt)
+		rotation = rotation - (dt * 30) 
+		strokeGradient.Rotation = rotation
+		btnStrokeGradient.Rotation = rotation
+	end))
+
+	local function startColorInput(frame, input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if frame == hueBackground then
+				draggingHue = true
+				updateHue(input.Position)
+			elseif frame == svBackground then
+				draggingSV = true
+				updateSV(input.Position)
+			end
+			
+			local connection
+			connection = input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					draggingHue = false
+					draggingSV = false
+					connection:Disconnect()
+				end
+			end)
+		end
+	end
+	
+	maid:GiveTask(hueBackground.InputBegan:Connect(function(input) startColorInput(hueBackground, input) end))
+	maid:GiveTask(svBackground.InputBegan:Connect(function(input) startColorInput(svBackground, input) end))
+
+	local draggingUI = false
+	local dragStart = nil
+	local startPos = nil
+	local originalSize = UDim2.new(0, 220, 0, 270)
+	local bigSize = UDim2.new(0, 220 * 1.05, 0, 270 * 1.05) 
+
+	local function animateSize(targetSize)
+		local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		local tween = TweenService:Create(mainFrame, tweenInfo, {Size = targetSize})
+		tween:Play()
+	end
+
+	maid:GiveTask(mainFrame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if not draggingHue and not draggingSV then
+				draggingUI = true
+				dragStart = input.Position
+				startPos = mainFrame.Position
+				
+				animateSize(bigSize)
+
+				local connection
+				connection = input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then
+						draggingUI = false
+						animateSize(originalSize)
+						connection:Disconnect()
+					end
+				end)
+			end
+		end
+	end))
+
+	maid:GiveTask(UserInputService.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			if draggingHue then
+				updateHue(input.Position)
+			elseif draggingSV then
+				updateSV(input.Position)
+			elseif draggingUI then
+				local delta = input.Position - dragStart
+				mainFrame.Position = UDim2.new(
+					startPos.X.Scale, startPos.X.Offset + delta.X,
+					startPos.Y.Scale, startPos.Y.Offset + delta.Y
+				)
+			end
+		end
+	end))
+
+	maid:GiveTask(confirmButton.MouseButton1Click:Connect(function()
+		local r = math.floor(finalColor.R * 255)
+		local g = math.floor(finalColor.G * 255)
+		local b = math.floor(finalColor.B * 255)
+		setclipboard(string.format("%d, %d, %d", r, g, b))
+		maid:Destroy()
+	end))
+
+	updateColor()
+end
+
+return Module -- ok bye

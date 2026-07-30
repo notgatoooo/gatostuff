@@ -1,0 +1,765 @@
+-- this is a very sigma code! (elf is indeed gay btw i got proof: http://localhost:8759/a/img/i.png_)
+
+local shared = odh_shared_plugins
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local FOLDER_NAME = "gatoaddonconfig"
+local AUTOLOAD_FILE = FOLDER_NAME .. "/autoload.txt"
+local SOUND_FOLDER_NAME = "reina is gay :|||"
+
+if not isfolder(FOLDER_NAME) then makefolder(FOLDER_NAME) end
+if not isfile(AUTOLOAD_FILE) then writefile(AUTOLOAD_FILE, "fuck off") end
+
+local function GetSoundFolder()
+    local folder = workspace:FindFirstChild(SOUND_FOLDER_NAME)
+    if not folder then
+        folder = Instance.new("Folder", workspace)
+        folder.Name = SOUND_FOLDER_NAME
+    end
+    return folder
+end
+
+local function NotifyAlt(text, typeNum)
+    local folder = GetSoundFolder()
+    
+    if typeNum > 3 or typeNum < 0 then
+        local sfx = Instance.new("Sound", folder)
+        sfx.SoundId = "rbxassetid://103600892072827"
+        sfx.Volume = 1
+        sfx:Play()
+        Debris:AddItem(sfx, 3)
+        shared.Notify("Notification Range Not Valid", 2)
+        return
+    end
+
+    local sfxId = "rbxassetid://138885256846629"
+    if typeNum == 1 then sfxId = "rbxassetid://125986071668075" end
+    if typeNum == 2 then sfxId = "rbxassetid://103600892072827" end
+    if typeNum == 3 then sfxId = "rbxassetid://103999634941081" end
+
+    local sfx = Instance.new("Sound", folder)
+    sfx.SoundId = sfxId
+    sfx.Volume = 1
+    sfx:Play()
+    Debris:AddItem(sfx, 3)
+
+    shared.Notify(text, typeNum)
+end
+
+local function IsValidStr(str)
+    return str and typeof(str) == "string" and str:match("%S")
+end
+
+local originalLighting = {
+    Brightness = Lighting.Brightness,
+    OutdoorAmbient = Lighting.OutdoorAmbient,
+    Ambient = Lighting.Ambient,
+    ShadowColor = Lighting.ShadowColor,
+    ClockTime = Lighting.ClockTime,
+    GeographicLatitude = Lighting.GeographicLatitude,
+    ExposureCompensation = Lighting.ExposureCompensation,
+    GlobalShadows = Lighting.GlobalShadows,
+    EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+    EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+    FogColor = Lighting.FogColor,
+    FogEnd = Lighting.FogEnd,
+    FogStart = Lighting.FogStart,
+    ColorShift_Bottom = Lighting.ColorShift_Bottom,
+    ColorShift_Top = Lighting.ColorShift_Top
+}
+
+local INVISIBLE_TEX = "http://www.roblox.com/asset/?id=5567783021"
+
+local advConfig = {
+    SkyBk = "http://www.roblox.com/asset/?id=159454299",
+    SkyDn = "http://www.roblox.com/asset/?id=159454296",
+    SkyFt = "http://www.roblox.com/asset/?id=159454293",
+    SkyLf = "http://www.roblox.com/asset/?id=159454286",
+    SkyRt = "http://www.roblox.com/asset/?id=159454300",
+    SkyUp = "http://www.roblox.com/asset/?id=159454288",
+    AmbienceID = "rbxassetid://9119386548",
+    AmbienceVol = 0.5,
+    AmbiencePitch = 1,
+    AmbienceLooped = true,
+    ShowCelestialBodies = true,
+    ClockTime = 14.5,
+    GeographicLatitude = 41,
+    Brightness = 1,
+    ExposureCompensation = 0,
+    GlobalShadows = true,
+    OutdoorAmbient = "70, 70, 70",
+    Ambient = "0, 0, 0",
+    ShadowColor = "178, 178, 183",
+    EnvironmentDiffuseScale = 1,
+    EnvironmentSpecularScale = 1,
+    FogColor = "192, 192, 192",
+    FogEnd = 100000,
+    FogStart = 0,
+    EnableBloom = false,
+    BloomIntensity = 1,
+    BloomSize = 24,
+    BloomThreshold = 0.8,
+    EnableBlur = false,
+    BlurSize = 10,
+    EnableSunRays = false,
+    SunRaysIntensity = 0.1,
+    EnableCC = false,
+    CCSaturation = 0,
+    CCContrast = 0,
+    CCBrightness = 0
+}
+
+local skyboxAssets = {
+    ["Realistic Sky"] = {
+        SkyboxBk = "http://www.roblox.com/asset/?id=150335574",
+        SkyboxDn = "http://www.roblox.com/asset/?id=150335585",
+        SkyboxFt = "http://www.roblox.com/asset/?id=150335628",
+        SkyboxLf = "http://www.roblox.com/asset/?id=150335620",
+        SkyboxRt = "http://www.roblox.com/asset/?id=150335610",
+        SkyboxUp = "http://www.roblox.com/asset/?id=150335642"
+    },
+    ["Night Sky"] = {
+        SkyboxBk = "http://www.roblox.com/asset/?id=12064107",
+        SkyboxDn = "http://www.roblox.com/asset/?id=12064152",
+        SkyboxFt = "http://www.roblox.com/asset/?id=12064121",
+        SkyboxLf = "http://www.roblox.com/asset/?id=12063984",
+        SkyboxRt = "http://www.roblox.com/asset/?id=12064115",
+        SkyboxUp = "http://www.roblox.com/asset/?id=12064131",
+        SunTextureId = INVISIBLE_TEX,
+        MoonTextureId = INVISIBLE_TEX
+    },
+    ["Rain Sky"] = {
+        SkyboxBk = "rbxassetid://246480323",
+        SkyboxDn = "rbxassetid://246480523",
+        SkyboxFt = "rbxassetid://246480105",
+        SkyboxLf = "rbxassetid://246480549",
+        SkyboxRt = "rbxassetid://246480565",
+        SkyboxUp = "rbxassetid://246480504"
+    },
+    ["Galaxy Space"] = {
+        SkyboxBk = "http://www.roblox.com/asset/?id=159454299",
+        SkyboxDn = "http://www.roblox.com/asset/?id=159454296",
+        SkyboxFt = "http://www.roblox.com/asset/?id=159454293",
+        SkyboxLf = "http://www.roblox.com/asset/?id=159454286",
+        SkyboxRt = "http://www.roblox.com/asset/?id=159454300",
+        SkyboxUp = "http://www.roblox.com/asset/?id=159454288",
+        SunTextureId = INVISIBLE_TEX,
+        MoonTextureId = INVISIBLE_TEX
+    },
+    ["Sunset"] = {
+        SkyboxBk = "http://www.roblox.com/asset/?id=415688378",
+        SkyboxDn = "http://www.roblox.com/asset/?id=415688193",
+        SkyboxFt = "http://www.roblox.com/asset/?id=415688242",
+        SkyboxLf = "http://www.roblox.com/asset/?id=415688310",
+        SkyboxRt = "http://www.roblox.com/asset/?id=415688274",
+        SkyboxUp = "http://www.roblox.com/asset/?id=415688354"
+    }
+}
+
+local audioAssets = {
+    ["Realistic Sky"] = { id = "rbxassetid://8355232958", vol = 0.5 },
+    ["Night Sky"]     = { id = "rbxassetid://9112764573", vol = 0.5 },
+    ["Galaxy Space"]  = { id = "rbxassetid://9119386548", vol = 0.5 },
+    ["Rain Sky"]      = { 
+        Outdoor = "rbxassetid://9064263922", 
+        Indoor  = "rbxassetid://6444058245", 
+        vol = 0.5 
+    },
+    ["Sunset"] = {
+        { id = "rbxassetid://5799870105", vol = 0.3 },
+        { id = "rbxassetid://184670009", vol = 0.5 }
+    }
+}
+
+local lightingProfiles = {
+    ["Realistic Sky"] = {
+        Brightness = 3.15,
+        OutdoorAmbient = Color3.fromRGB(70, 70, 70),
+        Ambient = Color3.fromRGB(70, 70, 70),
+        ShadowColor = Color3.fromRGB(178, 178, 183),
+        ClockTime = 14.5,
+        FogColor = Color3.fromRGB(192, 192, 192),
+        FogEnd = 100000
+    },
+    ["Night Sky"] = {
+        Brightness = 0.1,
+        OutdoorAmbient = Color3.fromRGB(0, 0, 22),
+        Ambient = Color3.fromRGB(0, 0, 22),
+        ShadowColor = Color3.fromRGB(0, 0, 0),
+        ClockTime = 12,
+        FogColor = Color3.fromRGB(0, 0, 22),
+        FogEnd = 2000
+    },
+    ["Rain Sky"] = {
+        Brightness = 1,
+        OutdoorAmbient = Color3.fromRGB(70, 70, 70),
+        Ambient = Color3.fromRGB(70, 70, 70),
+        ShadowColor = Color3.fromRGB(178, 178, 183),
+        ClockTime = 14.5,
+        FogColor = Color3.fromRGB(60, 60, 60),
+        FogEnd = 200, 
+    },
+    ["Galaxy Space"] = {
+        Brightness = 1,
+        OutdoorAmbient = Color3.fromRGB(70, 70, 70),
+        Ambient = Color3.fromRGB(87, 5, 180),
+        ShadowColor = Color3.fromRGB(66, 4, 99),
+        ClockTime = 14.5,
+        FogColor = Color3.fromRGB(87, 0, 226),
+        FogEnd = 99999999,
+        ColorShift_Bottom = Color3.fromRGB(47, 2, 77),
+        ColorShift_Top = Color3.fromRGB(70, 39, 113),
+        EnvironmentDiffuseScale = 1,
+        EnvironmentSpecularScale = 1
+    },
+    ["Sunset"] = {
+        Brightness = 2.2,
+        OutdoorAmbient = Color3.fromRGB(210, 135, 0),
+        Ambient = Color3.fromRGB(249, 110, 0),
+        ShadowColor = Color3.fromRGB(0, 0, 0),
+        ClockTime = 7.6,
+        FogColor = Color3.fromRGB(192, 192, 192),
+        FogEnd = 100000,
+        ColorShift_Bottom = Color3.fromRGB(156, 71, 0),
+        ColorShift_Top = Color3.fromRGB(153, 104, 0),
+        EnvironmentDiffuseScale = 1,
+        EnvironmentSpecularScale = 1
+    }
+}
+
+local selectedSky = "Realistic Sky"
+local customSkyEnabled = false
+local enhancersEnabled = false
+local sfxEnabled = false
+local sfxMode = "Automatic"
+
+local currentAmbience = nil
+local rainOutdoor = nil
+local rainIndoor = nil
+local sunset1 = nil
+local sunset2 = nil
+local lastRoofState = nil
+local lastCheck = 0
+local activeVisualMode = nil
+local nightVariant = (math.random() > 0.5) and "Night Sky" or "Galaxy Space"
+
+local function ParseColor(str)
+    local r, g, b = str:match("(%d+),%s*(%d+),%s*(%d+)")
+    if r and g and b then
+        return Color3.fromRGB(tonumber(r), tonumber(g), tonumber(b))
+    end
+    return Color3.new(1, 1, 1)
+end
+
+local function GetObj(parent, class, name)
+    local obj = parent:FindFirstChild(name)
+    if not obj then
+        obj = Instance.new(class)
+        obj.Name = name
+        obj.Parent = parent
+    end
+    return obj
+end
+
+local function IsUnderRoof()
+    if not LocalPlayer.Character then return false end
+    local root = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {LocalPlayer.Character, GetSoundFolder()} 
+    
+    local origin = root.Position
+    
+    for i = 1, 10 do
+        local result = workspace:Raycast(origin, Vector3.new(0, 9999, 0), params)
+        
+        if result then
+            local hit = result.Instance
+            local isValid = false
+            if hit:IsA("Terrain") then
+                isValid = true
+            elseif hit:IsA("BasePart") then
+                if hit.Transparency < 0.99 and hit.CanCollide and hit.Name ~= "InvisWall" then
+                    isValid = true
+                end
+            end
+            
+            if isValid then
+                return true
+            else
+                local newFilter = params.FilterDescendantsInstances
+                table.insert(newFilter, hit)
+                params.FilterDescendantsInstances = newFilter
+            end
+        else
+            return false 
+        end
+    end
+    return false
+end
+
+local function UpdateAmbience(id, vol, pitch, looped)
+    local folder = GetSoundFolder()
+    local sound = folder:FindFirstChild("ODH_Ambience_SFX")
+    
+    if not sound then
+        sound = Instance.new("Sound")
+        sound.Name = "ODH_Ambience_SFX"
+        sound.Parent = folder
+    end
+    currentAmbience = sound
+    
+    if id and id ~= "" then
+        if not tostring(id):find("rbxassetid://") and tonumber(id) then
+            id = "rbxassetid://" .. tostring(id)
+        end
+
+        if sound.SoundId ~= id then
+            sound.SoundId = id
+            sound.TimePosition = 0
+        end
+        
+        sound.Volume = vol or 0.5
+        sound.PlaybackSpeed = pitch or 1
+        sound.Looped = (looped == nil and true) or looped
+        
+        if not sound.IsPlaying then sound:Play() end
+    else
+        sound:Stop()
+    end
+end
+
+local function InitRain()
+    local folder = GetSoundFolder()
+    
+    if not rainOutdoor then
+        rainOutdoor = GetObj(folder, "Sound", "ODH_Rain_Outdoor")
+        rainOutdoor.SoundId = audioAssets["Rain Sky"].Outdoor
+        rainOutdoor.Looped = true
+        rainOutdoor.Volume = 0
+    end
+    if not rainIndoor then
+        rainIndoor = GetObj(folder, "Sound", "ODH_Rain_Indoor")
+        rainIndoor.SoundId = audioAssets["Rain Sky"].Indoor
+        rainIndoor.Looped = true
+        rainIndoor.Volume = 0
+    end
+    if not rainOutdoor.IsPlaying then rainOutdoor:Play() end
+    if not rainIndoor.IsPlaying then rainIndoor:Play() end
+end
+
+local function StopRain()
+    if rainOutdoor then rainOutdoor:Stop(); rainOutdoor.Volume = 0 end
+    if rainIndoor then rainIndoor:Stop(); rainIndoor.Volume = 0 end
+end
+
+local function InitSunset()
+    local folder = GetSoundFolder()
+    local assets = audioAssets["Sunset"]
+    
+    if not sunset1 then
+        sunset1 = GetObj(folder, "Sound", "ODH_Sunset_1")
+        sunset1.SoundId = assets[1].id
+        sunset1.Volume = assets[1].vol
+        sunset1.Looped = true
+    end
+    if not sunset2 then
+        sunset2 = GetObj(folder, "Sound", "ODH_Sunset_2")
+        sunset2.SoundId = assets[2].id
+        sunset2.Volume = assets[2].vol
+        sunset2.Looped = true
+    end
+    
+    if not sunset1.IsPlaying then sunset1:Play() end
+    if not sunset2.IsPlaying then sunset2:Play() end
+end
+
+local function StopSunset()
+    if sunset1 then sunset1:Stop() end
+    if sunset2 then sunset2:Stop() end
+end
+
+local function StopAllAudio()
+    if currentAmbience then currentAmbience:Stop() end
+    StopRain()
+    StopSunset()
+end
+
+local function RestoreDefaults()
+    local sky = Lighting:FindFirstChild("ODH_Custom_Sky")
+    if sky then sky:Destroy() end
+    
+    for k, v in pairs(originalLighting) do
+        Lighting[k] = v
+    end
+    
+    local effects = {"ODH_Adv_Bloom", "ODH_Custom_Bloom", "ODH_Adv_Blur", "ODH_Adv_SunRays", "ODH_Adv_CC"}
+    for _, name in ipairs(effects) do
+        local ef = Lighting:FindFirstChild(name)
+        if ef then ef:Destroy() end
+    end
+    
+    StopAllAudio()
+end
+
+local function UpdateVisuals(mode)
+    local sky = GetObj(Lighting, "Sky", "ODH_Custom_Sky")
+    
+    if customSkyEnabled then
+        local tex = skyboxAssets[mode]
+        if tex then
+            sky.SkyboxBk, sky.SkyboxDn, sky.SkyboxFt = tex.SkyboxBk, tex.SkyboxDn, tex.SkyboxFt
+            sky.SkyboxLf, sky.SkyboxRt, sky.SkyboxUp = tex.SkyboxLf, tex.SkyboxRt, tex.SkyboxUp
+            sky.SunTextureId = tex.SunTextureId or ""
+            sky.MoonTextureId = tex.MoonTextureId or ""
+        end
+        
+        local prof = lightingProfiles[mode]
+        if prof then
+            Lighting.Brightness = prof.Brightness
+            Lighting.OutdoorAmbient = prof.OutdoorAmbient
+            Lighting.Ambient = prof.Ambient or Color3.new(0,0,0)
+            Lighting.ShadowColor = prof.ShadowColor
+            Lighting.ClockTime = prof.ClockTime
+            Lighting.FogColor = prof.FogColor
+            Lighting.FogEnd = prof.FogEnd
+            Lighting.FogStart = 0
+            Lighting.ColorShift_Bottom = prof.ColorShift_Bottom or Color3.new(0,0,0)
+            Lighting.ColorShift_Top = prof.ColorShift_Top or Color3.new(0,0,0)
+            Lighting.EnvironmentDiffuseScale = prof.EnvironmentDiffuseScale or 0
+            Lighting.EnvironmentSpecularScale = prof.EnvironmentSpecularScale or 0
+        end
+    elseif not sfxEnabled then 
+        RestoreDefaults()
+    end
+
+    local bloom = GetObj(Lighting, "BloomEffect", "ODH_Custom_Bloom")
+    if enhancersEnabled then
+        bloom.Intensity = 1; bloom.Size = 56; bloom.Threshold = 0.8; bloom.Enabled = true
+    else
+        bloom:Destroy()
+    end
+end
+
+local function ApplyAdvanced()
+    local sky = GetObj(Lighting, "Sky", "ODH_Custom_Sky")
+    
+    if IsValidStr(advConfig.SkyBk) then sky.SkyboxBk = advConfig.SkyBk end
+    if IsValidStr(advConfig.SkyDn) then sky.SkyboxDn = advConfig.SkyDn end
+    if IsValidStr(advConfig.SkyFt) then sky.SkyboxFt = advConfig.SkyFt end
+    if IsValidStr(advConfig.SkyLf) then sky.SkyboxLf = advConfig.SkyLf end
+    if IsValidStr(advConfig.SkyRt) then sky.SkyboxRt = advConfig.SkyRt end
+    if IsValidStr(advConfig.SkyUp) then sky.SkyboxUp = advConfig.SkyUp end
+    
+    if advConfig.ShowCelestialBodies then
+        sky.SunTextureId = ""
+        sky.MoonTextureId = ""
+    else
+        sky.SunTextureId = INVISIBLE_TEX
+        sky.MoonTextureId = INVISIBLE_TEX
+    end
+    
+    if IsValidStr(advConfig.AmbienceID) then
+        UpdateAmbience(advConfig.AmbienceID, advConfig.AmbienceVol, advConfig.AmbiencePitch, advConfig.AmbienceLooped)
+    else
+        UpdateAmbience(nil, 0)
+    end
+    
+    Lighting.ClockTime = advConfig.ClockTime
+    Lighting.GeographicLatitude = advConfig.GeographicLatitude
+    Lighting.Brightness = advConfig.Brightness
+    Lighting.ExposureCompensation = advConfig.ExposureCompensation
+    Lighting.GlobalShadows = advConfig.GlobalShadows
+    
+    if IsValidStr(advConfig.OutdoorAmbient) then Lighting.OutdoorAmbient = ParseColor(advConfig.OutdoorAmbient) end
+    if IsValidStr(advConfig.Ambient) then Lighting.Ambient = ParseColor(advConfig.Ambient) end
+    if IsValidStr(advConfig.ShadowColor) then Lighting.ShadowColor = ParseColor(advConfig.ShadowColor) end
+    
+    Lighting.EnvironmentDiffuseScale = advConfig.EnvironmentDiffuseScale
+    Lighting.EnvironmentSpecularScale = advConfig.EnvironmentSpecularScale
+    
+    if IsValidStr(advConfig.FogColor) then Lighting.FogColor = ParseColor(advConfig.FogColor) end
+    Lighting.FogEnd = advConfig.FogEnd
+    Lighting.FogStart = advConfig.FogStart
+    
+    local bloom = GetObj(Lighting, "BloomEffect", "ODH_Adv_Bloom")
+    bloom.Enabled = advConfig.EnableBloom
+    if advConfig.EnableBloom then
+        bloom.Intensity = advConfig.BloomIntensity
+        bloom.Size = advConfig.BloomSize
+        bloom.Threshold = advConfig.BloomThreshold
+    end
+    
+    local blur = GetObj(Lighting, "BlurEffect", "ODH_Adv_Blur")
+    blur.Enabled = advConfig.EnableBlur
+    if advConfig.EnableBlur then blur.Size = advConfig.BlurSize end
+    
+    local sun = GetObj(Lighting, "SunRaysEffect", "ODH_Adv_SunRays")
+    sun.Enabled = advConfig.EnableSunRays
+    if advConfig.EnableSunRays then sun.Intensity = advConfig.SunRaysIntensity end
+    
+    local cc = GetObj(Lighting, "ColorCorrectionEffect", "ODH_Adv_CC")
+    cc.Enabled = advConfig.EnableCC
+    if advConfig.EnableCC then
+        cc.Saturation = advConfig.CCSaturation
+        cc.Contrast = advConfig.CCContrast
+        cc.Brightness = advConfig.CCBrightness
+    end
+    
+    NotifyAlt("Applied", 1)
+end
+
+local autoloadContent = readfile(AUTOLOAD_FILE)
+if autoloadContent ~= "fuck off" then
+    local path = FOLDER_NAME .. "/" .. autoloadContent
+    if isfile(path) then
+        local success, loaded = pcall(function() return HttpService:JSONDecode(readfile(path)) end)
+        if success then
+            for k,v in pairs(loaded) do advConfig[k] = v end
+            ApplyAdvanced()
+            NotifyAlt("Autoloaded: " .. autoloadContent, 0)
+        else
+            writefile(AUTOLOAD_FILE, "fuck off")
+        end
+    else
+        writefile(AUTOLOAD_FILE, "fuck off")
+    end
+end
+
+RunService.Heartbeat:Connect(function()
+    local now = tick()
+    if now - lastCheck < 0.25 then return end
+    lastCheck = now
+    
+    local targetVisual = selectedSky
+    if selectedSky == "Automatic" then
+        local hour = os.date("*t").hour
+        if hour >= 6 and hour < 17 then
+            targetVisual = "Realistic Sky"
+        elseif hour >= 17 and hour < 19 then
+            targetVisual = "Sunset"
+        else
+            targetVisual = nightVariant
+        end
+    end
+    
+    local targetAudio = targetVisual
+    if sfxMode ~= "Automatic" then
+        targetAudio = sfxMode
+    end
+    
+    if (customSkyEnabled or sfxEnabled) then
+        if customSkyEnabled and targetVisual ~= activeVisualMode then
+            activeVisualMode = targetVisual
+            UpdateVisuals(activeVisualMode)
+        end
+        
+        if sfxEnabled then
+            if targetAudio ~= "Rain Sky" then StopRain(); lastRoofState = nil end
+            if targetAudio ~= "Sunset" then StopSunset() end
+            if targetAudio == "Rain Sky" or targetAudio == "Sunset" then UpdateAmbience(nil, 0) end
+
+            if targetAudio == "Rain Sky" then
+                local under = IsUnderRoof()
+                InitRain()
+                if lastRoofState ~= under then
+                    local tInfo = TweenInfo.new(1.0)
+                    local vol = audioAssets["Rain Sky"].vol
+                    TweenService:Create(rainIndoor, tInfo, {Volume = under and vol or 0}):Play()
+                    TweenService:Create(rainOutdoor, tInfo, {Volume = not under and vol or 0}):Play()
+                    lastRoofState = under
+                end
+            elseif targetAudio == "Sunset" then
+                InitSunset()
+            else
+                if audioAssets[targetAudio] then
+                    UpdateAmbience(audioAssets[targetAudio].id, audioAssets[targetAudio].vol, 1, true)
+                else
+                    UpdateAmbience(nil, 0)
+                end
+            end
+        else
+            StopAllAudio()
+        end
+    end
+end)
+
+local skySection = shared.AddSection("Skybox")
+local miscSection = shared.AddSection("Graphical And Misc")
+local advSection = shared.AddSection("Advanced")
+
+skySection:AddToggle("Enable Custom Skybox", function(b) 
+    customSkyEnabled = b
+    if b then 
+        activeVisualMode = nil
+    else 
+        RestoreDefaults() 
+    end
+end)
+skySection:AddDropdown("Skyboxes", {"Automatic", "Realistic Sky", "Night Sky", "Rain Sky", "Galaxy Space", "Sunset"}, function(s) 
+    selectedSky = s
+    activeVisualMode = nil
+end)
+skySection:AddToggle("Enable Other Enhancers", function(b) enhancersEnabled = b; activeVisualMode = nil end)
+
+miscSection:AddToggle("Ambience SFX", function(b) 
+    sfxEnabled = b
+    if not b then StopAllAudio() end
+end)
+miscSection:AddDropdown("Ambiences SFX", {"Automatic", "Realistic Sky", "Night Sky", "Rain Sky", "Galaxy Space", "Sunset"}, function(s) sfxMode = s end)
+miscSection:AddDropdown("Lightning Technology", {"Legacy", "Voxel", "ShadowMap", "Future"}, function(s) pcall(function() Lighting.Technology = Enum.Technology[s] end) end)
+
+advSection:AddTextBox("SkyboxBk ID", function(t) advConfig.SkyBk = t end)
+advSection:AddTextBox("SkyboxDn ID", function(t) advConfig.SkyDn = t end)
+advSection:AddTextBox("SkyboxFt ID", function(t) advConfig.SkyFt = t end)
+advSection:AddTextBox("SkyboxLf ID", function(t) advConfig.SkyLf = t end)
+advSection:AddTextBox("SkyboxRt ID", function(t) advConfig.SkyRt = t end)
+advSection:AddTextBox("SkyboxUp ID", function(t) advConfig.SkyUp = t end)
+
+advSection:AddTextBox("Ambience ID", function(t) advConfig.AmbienceID = t end)
+advSection:AddSlider("Volume", 0, 10, 5, function(v) advConfig.AmbienceVol = v/10 end)
+advSection:AddSlider("Pitch", 0, 30, 10, function(v) advConfig.AmbiencePitch = v/10 end)
+advSection:AddToggle("Looped", function(b) advConfig.AmbienceLooped = b end)
+
+advSection:AddToggle("Show Celestial Bodies", function(b) advConfig.ShowCelestialBodies = b end)
+advSection:AddSlider("Time of Day", 0, 24, 14, function(v) advConfig.ClockTime = v end)
+advSection:AddSlider("Geographic Latitude", 0, 360, 41, function(v) advConfig.GeographicLatitude = v end)
+
+local rgbText = "(<font color=\"rgb(255,0,0)\">R</font>, <font color=\"rgb(0,255,0)\">G</font>, <font color=\"rgb(0,0,255)\">B</font>)"
+advSection:AddTextBox("OutdoorAmbient " .. rgbText, function(t) advConfig.OutdoorAmbient = t end)
+advSection:AddTextBox("Ambient " .. rgbText, function(t) advConfig.Ambient = t end)
+advSection:AddTextBox("ShadowColor " .. rgbText, function(t) advConfig.ShadowColor = t end)
+
+advSection:AddSlider("Brightness", 0, 10, 1, function(v) advConfig.Brightness = v end)
+advSection:AddSlider("Exposure Compensation", -3, 3, 0, function(v) advConfig.ExposureCompensation = v end)
+advSection:AddToggle("Global Shadows", function(b) advConfig.GlobalShadows = b end)
+advSection:AddSlider("Env Diffuse Scale", 0, 10, 1, function(v) advConfig.EnvironmentDiffuseScale = v/10 end)
+advSection:AddSlider("Env Specular Scale", 0, 10, 1, function(v) advConfig.EnvironmentSpecularScale = v/10 end)
+
+advSection:AddTextBox("FogColor " .. rgbText, function(t) advConfig.FogColor = t end)
+advSection:AddTextBox("FogEnd", function(t) advConfig.FogEnd = tonumber(t) or 10000 end)
+advSection:AddTextBox("FogStart", function(t) advConfig.FogStart = tonumber(t) or 0 end)
+
+advSection:AddToggle("Color Correction", function(b) advConfig.EnableCC = b end)
+advSection:AddSlider("Saturation", 0, 20, 0, function(v) advConfig.CCSaturation = v/10 end)
+advSection:AddSlider("Contrast", 0, 20, 0, function(v) advConfig.CCContrast = v/10 end)
+advSection:AddSlider("CC Brightness", 0, 10, 0, function(v) advConfig.CCBrightness = v/10 end)
+
+advSection:AddToggle("Bloom Effect", function(b) advConfig.EnableBloom = b end)
+advSection:AddSlider("Intensity", 0, 5, 1, function(v) advConfig.BloomIntensity = v end)
+advSection:AddSlider("Size", 100, 300, 100, function(v) advConfig.BloomSize = v/10 end)
+advSection:AddSlider("Threshold", 0, 10, 8, function(v) advConfig.BloomThreshold = v/10 end)
+
+advSection:AddToggle("Blur Effect", function(b) advConfig.EnableBlur = b end)
+advSection:AddSlider("Blur Size", 100, 300, 100, function(v) advConfig.BlurSize = v/10 end)
+
+advSection:AddToggle("SunRays Effect", function(b) advConfig.EnableSunRays = b end)
+advSection:AddSlider("Intensity", 0, 10, 1, function(v) advConfig.SunRaysIntensity = v/10 end)
+
+local newSetName = ""
+local selectedSet = ""
+local setList = {}
+
+local function RefreshSets()
+    if not isfolder(FOLDER_NAME) then return end
+    local files = listfiles(FOLDER_NAME)
+    setList = {}
+    for _, file in pairs(files) do
+        local name = file:match("([^/\\]+)%.json$")
+        if name then table.insert(setList, name) end
+    end
+end
+RefreshSets()
+
+local setsDropdown = advSection:AddDropdown("Saved Sets", setList, function(s) selectedSet = s end)
+advSection:AddTextBox("Set Name", function(t) newSetName = t end)
+
+advSection:AddButton("Apply Settings", function()
+    customSkyEnabled = false
+    sfxEnabled = false
+    ApplyAdvanced()
+end)
+
+advSection:AddButton("Save New Set", function()
+    if newSetName == "" then return NotifyAlt("Invalid Name", 2) end
+    writefile(FOLDER_NAME .. "/" .. newSetName .. ".json", HttpService:JSONEncode(advConfig))
+    NotifyAlt("Saved: " .. newSetName, 1)
+    RefreshSets()
+    if setsDropdown.Change then setsDropdown:Change(setList) end
+end)
+
+advSection:AddButton("Load Set", function()
+    local target = selectedSet
+    if target == "" then
+        NotifyAlt("Applied Current Config", 3)
+        customSkyEnabled = false
+        sfxEnabled = false
+        ApplyAdvanced()
+        return
+    end
+    
+    local path = FOLDER_NAME .. "/" .. target .. ".json"
+    if isfile(path) then
+        local content = readfile(path)
+        local loaded = HttpService:JSONDecode(content)
+        for k,v in pairs(loaded) do advConfig[k] = v end
+        customSkyEnabled = false
+        sfxEnabled = false
+        ApplyAdvanced()
+        NotifyAlt("Loaded", 1)
+    else
+        NotifyAlt("Missing Set", 2)
+    end
+end)
+
+advSection:AddButton("Delete Set", function()
+    if selectedSet == "" then return NotifyAlt("Select a set", 2) end
+    local path = FOLDER_NAME .. "/" .. selectedSet .. ".json"
+    if isfile(path) then
+        delfile(path)
+        NotifyAlt("Deleted: " .. selectedSet, 1)
+        selectedSet = ""
+        RefreshSets()
+        if setsDropdown.Change then setsDropdown:Change(setList) end
+    else
+        NotifyAlt("File not found", 2)
+    end
+end)
+
+advSection:AddButton("Overwrite Set", function()
+    if selectedSet == "" then return NotifyAlt("Select a set", 2) end
+    writefile(FOLDER_NAME .. "/" .. selectedSet .. ".json", HttpService:JSONEncode(advConfig))
+    NotifyAlt("Overwritten: " .. selectedSet, 1)
+end)
+
+advSection:AddButton("Reset To Defaults", function()
+    customSkyEnabled = false
+    sfxEnabled = false
+    RestoreDefaults()
+    NotifyAlt("Restored Defaults", 1)
+end)
+
+advSection:AddButton("Set as Autoload", function()
+    if selectedSet == "" then return NotifyAlt("Select a set", 2) end
+    local file = selectedSet .. ".json"
+    if isfile(FOLDER_NAME .. "/" .. file) then
+        writefile(AUTOLOAD_FILE, file)
+        NotifyAlt("Autoload set: " .. file, 0)
+    else
+        NotifyAlt("Save set first!", 2)
+    end
+end)
+
+advSection:AddButton("Delete Autoload", function()
+    writefile(AUTOLOAD_FILE, "fuck off")
+    NotifyAlt("Autoload Disabled", 0)
+end)
